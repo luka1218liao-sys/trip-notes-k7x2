@@ -1,5 +1,5 @@
 /* 離線功能：先用手機裡存好的版本，連得上網時在背景更新。 */
-const PREFIX='familytrip-', CACHE=PREFIX+'v6';
+const PREFIX='familytrip-', CACHE=PREFIX+'v7';
 const FILES=['./','index.html','trip.js','voice.js','app.webmanifest','icon-192.png','icon-512.png','icon-maskable.png'];
 /* 避免瀏覽器自己的快取蓋過更新後的行程 */
 const noStore=r=>{const h=new Headers(r.headers);h.set('Cache-Control','no-store');return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h})};
