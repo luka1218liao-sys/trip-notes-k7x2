@@ -355,7 +355,7 @@ const draw=()=>{paint();document.documentElement.dataset.size=S.size;
   put($('#main'),(sim!==null?'<div class="group" style="margin-bottom:1rem"><button class="row" data-do="endsim"><span class="g sub">試看中，改動不會留下</span><b style="color:var(--tint)">結束試看</b></button></div>':'')+V[tab]());
   document.querySelectorAll('[data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   layers.forEach((l,i)=>{const el=$('#layers').children[i];if(el)fill(el,l)});wipe=false;showPad();grip();tip()};
-let tipT=0;const tip=()=>{if(S.tip||tipT||tab!=='today'||layers.length||!$('.hero[role]'))return;tipT=setTimeout(()=>{tipT=0;if($('#toast').innerHTML)return tip();if(S.tip||tab!=='today'||layers.length||hp||sw)return;S.tip=1;save();toast('左右滑換景點，長按快速選',0,0,6000)},900)};
+let tipT=0;const tip=()=>{if(S.tip||tipT||tab!=='today'||layers.length||!$('.hero[role]'))return;tipT=setTimeout(()=>{tipT=0;if($('#toast').innerHTML)return tip();if(S.tip||tab!=='today'||layers.length||hp||sw||!$('.hero[role]'))return;S.tip=1;save();toast('左右滑換景點，長按快速選',0,0,6000)},900)};
 const fill=(el,l)=>{const [k,...a]=l.split(':'),[t,h,f]=P[k](...a),sh=el.firstElementChild,y=sh.scrollTop;el.className='layer'+(f?' full':'');
   put(sh,`<div class="top"><b>${esc(t)}</b><button data-do="close">關閉</button></div>${h}`);sh.setAttribute('aria-label',t);sh.scrollTop=y;if(k==='set')offline();if(k==='cur')showPad();if(k==='wheel')wheelUp(el)};
 /* ---------- 返回：滑動返回和虛擬返回鍵都走同一套瀏覽紀錄 ---------- */
