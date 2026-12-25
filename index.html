@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <!--PWA-->
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <!--/PWA-->
@@ -49,6 +49,9 @@ header{margin-bottom:1rem}header .sub{font-size:1rem;margin-top:.25rem}
 [aria-checked=true] i::after{content:"";width:.35rem;height:.7rem;border:solid var(--card);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .hero{background:var(--hero);color:#fff;border-radius:1.5rem;padding:1.15rem 1.15rem 1rem}
 .hero .lab{font-size:.9rem;opacity:.85}.hero h3{font-size:1.55rem;line-height:1.2;margin:.2rem 0 .3rem}
+.hh{display:flex;gap:.4rem;align-items:flex-start}.hh .g{flex:1;color:inherit}.tag{display:inline-block;font-weight:600;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.18);border-radius:.6rem;padding:.05rem .55rem;margin-bottom:.25rem}
+.ibs{display:flex;gap:.5rem;margin-top:1rem}.ib{flex:1;min-height:3.2rem;display:grid;justify-items:center;align-content:center;gap:.1rem;border-radius:1rem;background:rgba(255,255,255,.17);color:#fff;text-align:center;padding:.35rem 0}.ib:active{opacity:.65}.ib svg{width:1.75rem;height:1.75rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ib small{font-size:min(.68rem,14px);line-height:1.15}
+.ib.go{flex:1.5;background:#fff;color:#1b4b9b}.ib.go svg{stroke-width:2.6}.ib.bare{flex:none;width:2.75rem;min-height:2.75rem;background:none;margin:-.35rem -.45rem 0 0}.ib.bare small{display:none}
 .hero .n{margin-top:.5rem;font-size:.92rem;opacity:.95}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-top:1rem}
 .btn{display:grid;place-items:center;text-align:center;min-height:3rem;padding:.5rem .8rem;border-radius:.95rem;background:var(--fill);color:var(--tint);font-weight:600}
@@ -117,7 +120,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const yen=n=>(n<0?'-':'')+'¥'+Math.abs(Math.round(n)).toLocaleString('en-US'), twd=n=>'NT$'+Math.round(n).toLocaleString('en-US');
 const sum=(a,f=x=>x.y)=>a.reduce((t,x)=>t+f(x),0), uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), copy=o=>JSON.parse(JSON.stringify(o));
 /* ---------- 存在這支手機的資料 ---------- */
-const blank=()=>({done:{},note:{},addr:{},chk:{},exp:[],tax:[],med:{},edit:{},lists:[],gone:{},cash:{start:0,top:[],bal:{}},rate:TRIP.rate,size:'l',geo:0,theme:'auto',diary:{}});
+const blank=()=>({done:{},note:{},addr:{},chk:{},exp:[],tax:[],med:{},edit:{},lists:[],gone:{},cash:{start:0,top:[],bal:{}},rate:TRIP.rate,size:'l',geo:0,theme:'auto',diary:{},auto:1,cap:0,at:'',nogeo:0});
 let updated=false;
 const prepare=o=>{const s={...blank(),...o};
   // 行程檔出新版時，以新版為準，清掉手機裡的舊修改
@@ -130,15 +133,15 @@ let S=prepare({});
 try{S=prepare(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 let sim=null,simS=null,warned=false;
 const save=()=>{if(sim!==null)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{if(!warned){warned=true;toast('這個瀏覽器不能儲存資料')}}};
-/* ---------- 日期（一律用日本時間） ---------- */
+/* ---------- 日期時間（用手機當地時間，到日本會自動切換） ---------- */
 const DAY=864e5, utc=s=>Date.parse(s+'T00:00:00Z'), iso=t=>new Date(t).toISOString().slice(0,10);
 const testDay=new URLSearchParams(location.search).get('d');
-const jst=(back=0)=>new Date(Date.now()-back).toLocaleDateString('en-CA',{timeZone:'Asia/Tokyo'});
+const local=(back=0)=>new Date(Date.now()-back).toLocaleDateString('en-CA');
 const fixed=()=>sim!==null?iso(utc(TRIP.start)+sim*DAY):testDay&&/^\d{4}-\d\d-\d\d$/.test(testDay)?testDay:null;
-const LATE=4*36e5, todayStr=()=>fixed()||jst(LATE), moneyDay=todayStr; // 凌晨 4 點前都算前一天
+const LATE=4*36e5, todayStr=()=>fixed()||local(LATE), moneyDay=todayStr; // 凌晨 4 點前都算前一天
 const testTime=new URLSearchParams(location.search).get('t');
 const mins=t=>{const [a,b]=t.split(':');return (+a<4?+a+24:+a)*60+ +b};
-const nowTime=()=>/^\d\d:\d\d$/.test(testTime||'')?testTime:new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit'});
+const nowTime=()=>/^\d\d:\d\d$/.test(testTime||'')?testTime:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 const idx=()=>Math.round((utc(todayStr())-utc(TRIP.start))/DAY);
 const dateOf=i=>{const d=new Date(utc(TRIP.start)+i*DAY);return `${d.getUTCMonth()+1} 月 ${d.getUTCDate()} 日 星期${'日一二三四五六'[d.getUTCDay()]}`};
 const md=d=>/^\d{4}-/.test(d)?+d.slice(5,7)+'/'+ +d.slice(8):d;
@@ -156,14 +159,22 @@ const far=(a,b)=>{const k=Math.PI/180,x=(b[1]-a[1])*k*Math.cos((a[0]+b[0])/2*k),
 const meters=m=>m<1000?`約 ${Math.max(50,Math.round(m/50)*50)} 公尺`:`約 ${(m/1000).toFixed(1)} 公里`;
 const near=i=>loc?stops(i).map(full).filter(p=>p.g).map(p=>({p,m:far(loc.at,p.g)})).filter(x=>x.m<1500).sort((a,b)=>a.m-b.m):[];
 const guess=i=>{const a=stops(i),n=a.findIndex(s=>!S.done[s.id]);if(n<0)return null;const ok=s=>a.indexOf(s)>n&&!S.done[s.id]&&!ignored.has(s.id);
-  if(sim===null&&loc){const c=near(i).filter(x=>x.m<350).map(x=>x.p.id);if(c.includes(a[n].id))return null;const s=a.find(s=>c.includes(s.id)&&ok(s));if(s)return {id:s.id,why:'你好像在這附近'};if(c.length)return null}
+  if(sim===null&&loc){const c=near(i).filter(x=>x.m<350).map(x=>x.p.id);if(c.includes(a[n].id))return null;const s=c.map(id=>a.find(s=>s.id===id)).find(ok);if(s)return {id:s.id,why:'你好像在這附近'};if(c.length)return null}
   if(sim!==null&&!testTime)return null;
   const t=nowTime(),s=a.filter(s=>s.t&&mins(s.t)<=mins(t)&&ok(s)).pop();return s?{id:s.id,why:`現在 ${t}，行程應該到這裡了`}:null};
 const locate=quiet=>new Promise(done=>{const no=m=>{if(!quiet)toast(m);done(false)};
   if(window.PREVIEW)return no('預覽版不能定位，正式版才可以');if(!navigator.geolocation)return no('這支手機不能定位');
   if(!quiet)toast('定位中，請稍等');
-  navigator.geolocation.getCurrentPosition(p=>{if(p.coords.accuracy>800)return no('定位不夠準，請到戶外再試一次');loc={at:[p.coords.latitude,p.coords.longitude]};S.geo=1;save();draw();if(!quiet)$('#toast').innerHTML='';done(true)},
+  navigator.geolocation.getCurrentPosition(p=>{if(p.coords.accuracy>800)return no('定位不夠準，請到戶外再試一次');loc={at:[p.coords.latitude,p.coords.longitude]};S.geo=1;save();if(!quiet)$('#toast').innerHTML='';if(quiet&&(layers.length||tab!=='today'))return done(true);if(!autoStep(p.coords.accuracy))draw();done(true)},
     e=>no(e.code===1?'沒有定位權限。請到 Chrome 的網站設定允許位置資訊':'找不到位置，請到戶外再試一次'),{enableHighAccuracy:true,timeout:15000,maximumAge:60000})});
+/* 自動換站：到了下一站、或離開目前這站，就更新。一次會跳過太多站時改用詢問，避免只是路過 */
+const autoStep=acc=>{const i=idx();if(!S.auto||sim!==null||acc>150||i<0||i>=TRIP.days.length)return false;const a=stops(i).map(full),d=p=>p.g?far(loc.at,p.g):Infinity;let n=a.findIndex(p=>!S.done[p.id]);if(n<0)return false;
+  const old=copy(S),here=p=>d(p)<200;if(here(a[n])){if(S.at!==a[n].id){S.at=a[n].id;save()}return false}
+  let moved=false;if(S.at===a[n].id&&d(a[n])>500){const g=a[n].g;while(n<a.length&&!S.done[a[n].id]&&a[n].g&&far(a[n].g,g)<150){S.done[a[n].id]=1;n++}while(n<a.length&&S.done[a[n].id])n++;S.at='';moved=true}
+  const k=a.findIndex((p,j)=>j>=n&&!S.done[p.id]&&!ignored.has(p.id)&&here(p));
+  if(k>=0&&a.slice(n,k).filter(p=>!S.done[p.id]).length<=1){if(k>n)moved=true;a.slice(n,k).forEach(p=>{if(!S.done[p.id])S.done[p.id]=2});n=k;S.at=a[k].id}
+  if(!moved){S=old;return false}
+  save();draw();const p=a[n];toast(p?'已自動換到：'+p.zh:'今天的行程都完成了','復原',()=>{S=old;S.at='';a.slice(0,n+1).forEach(x=>ignored.add(x.id));save();draw()});return true};
 const autoLocate=async()=>{const i=idx();if(!S.geo||window.PREVIEW||i<0||i>=TRIP.days.length)return;try{if((await navigator.permissions.query({name:'geolocation'})).state==='granted')locate(true)}catch{}};
 /* ---------- 清單 ---------- */
 const list=id=>S.lists.find(l=>l.id===id);
@@ -187,10 +198,14 @@ const dayBody=i=>{const d=TRIP.days[i];return `<div class="group">${d.alert.map(
   <button class="btn wide p" data-do="edit:${i}">修改這天的行程</button>
   <h2>天氣不好或太累時</h2><div class="group"><p class="alert">${esc(d.plan)}</p></div>`};
 const hotelRow=(k,t)=>`<h2>${t}</h2><div class="group">${row('place:h-'+k,TRIP.hotels[k].zh,place('h-'+k).addr?'回飯店：給司機看、開地圖':'<span class="red">還沒有地址，點開補上</span>')}</div>`;
-const IC={talk:'<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 10h8M8 13h5"/>',
+const IC={car:'<path d="M5 11l1.6-4.2A2.5 2.5 0 0 1 9 5h6a2.5 2.5 0 0 1 2.4 1.8L19 11"/><rect x="3" y="11" width="18" height="6.5" rx="2"/><path d="M6 17.5V19M18 17.5V19M7 14.2h.1M17 14.2h.1M10.5 2.5h3"/>',
+map:'<path d="m9 4-6 2.5v13L9 17l6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13M15 6.5v13"/>',pen:'<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14 8 3 3"/>',hop:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.1M4.5 12h.1M4.5 18h.1"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/>',
+talk:'<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 10h8M8 13h5"/>',
 bag:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M9 14l2 2 4-4"/>',near:'<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
 yen:'<circle cx="12" cy="12" r="9"/><path d="M8.5 7.5 12 12l3.5-4.5M12 12v5M9.3 13h5.4M9.3 15.2h5.4"/>',tax:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 8h5M9.5 12h5"/>',sos:'<path d="M12 3 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17v.1"/>'};
-const tiles=()=>`<div class="tiles">${[['talk','說日語','talk'],['list:leave','帶走清單','bag'],['near','附近找','near'],['cur','算日圓','yen'],['tax','退稅','tax'],['sos','緊急求助','sos']].filter(x=>x[0]!=='list:leave'||list('leave')).map(x=>`<button data-do="${x[0]}" class="${x[0]==='sos'?'red':''}"><svg viewBox="0 0 24 24">${IC[x[2]]}</svg>${x[1]}</button>`).join('')}</div>`;
+const short={'完成，看下一站':'完成','寫今天的心得':'心得','寫心得':'心得','給司機看':'司機','開地圖':'地圖','補上地址':'地址','跳到別站':'換站','跳回某一站':'換站'};
+const ib=(ic,label,act,c='')=>{const x=`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[ic]}</svg>${S.cap?`<small>${short[label]||label}</small>`:''}`;return act.startsWith('http')?`<a class="ib ${c}" href="${esc(act)}" target="_blank" rel="noopener" aria-label="${label}">${x}</a>`:`<button class="ib ${c}" data-do="${act}" aria-label="${label}">${x}</button>`};
+const tiles=()=>`<div class="tiles">${[['talk','說日語','talk'],['list:leave','帶走清單','bag'],['near','附近找','near'],['cur','算日圓','yen'],['tax','退稅','tax'],['diaries','寫心得','pen']].filter(x=>x[0]!=='list:leave'||list('leave')).map(x=>`<button data-do="${x[0]}"><svg viewBox="0 0 24 24">${IC[x[2]]}</svg>${x[1]}</button>`).join('')}</div>`;
 /* ---------- 心得：每個景點一則，加上每天一則 ---------- */
 const dayOf=id=>TRIP.days.findIndex((d,i)=>stops(i).some(s=>s.id===id));
 const written=()=>Object.keys(S.diary).length, diaryCount=()=>written()?`寫了 ${written()} 則`:'還沒有心得';
@@ -212,13 +227,13 @@ today(){const i=idx(),n=TRIP.days.length,lv=list('leave');
     <h2>常用功能</h2>${tiles()}<h2>先練習一下</h2><div class="group">${row('try','試看旅途中的畫面','選一天，看看當天會長怎樣')}</div>`;
   if(i>=n)return `<header><h1>歡迎回家</h1><p class="sub">${TRIP.days.length} 天的旅程結束了</p></header><div class="group">${row('diaries','看旅行心得',diaryCount())}${row('tab:money','看這趟花了多少')}${row('tax','核對退稅款項')}</div>`;
   const gs=guess(i),gp=gs&&place(gs.id),d=TRIP.days[i],nx=stops(i).find(s=>!S.done[s.id]),p=nx&&full(nx),out=i>0&&TRIP.days[i-1].hotel!==d.hotel&&lv&&left(lv);
-  return `<header><h1>第 ${i+1} 天，${esc(d.city)}</h1><p class="sub">${dateOf(i)}</p></header>
+  return `<header><h1>第 ${i+1} 天，${esc(d.city)}</h1><p class="sub">${dateOf(i)}${sim===null?` <span id="clk">${nowTime()}</span>`:''}</p></header>
   ${out?`<div class="group" style="margin-bottom:.8rem">${row('list:leave','今天要退房，先檢查帶走清單',status(lv),'red')}</div>`:''}
   ${gs?`<div class="group ask"><p class="sub">${esc(gs.why)}</p><p class="big">${esc(gp.zh)}</p><div class="acts"><button class="btn" data-do="nohint:${gs.id}">不用</button><button class="btn pri" data-do="jump:${gs.id}">跳到這站</button></div></div>`:''}
-  ${p?`<section class="hero"><p class="lab">${p.t?esc(p.t)+' ':''}下一站${p.tbd?'（還沒確定）':''}</p><h3>${esc(p.zh)}</h3>${p.ja?`<p lang="ja">${esc(p.ja)}</p>`:''}${p.n?`<p class="n">${esc(p.n)}</p>`:''}
-  <div class="acts"><button class="btn" data-do="driver:${p.id}">給司機看</button>${target(p)?`<a class="btn" href="${esc(mapUrl(p))}" target="_blank" rel="noopener">開地圖</a>`:`<button class="btn" data-do="place:${p.id}">補上地址</button>`}
-  <button class="btn pri wide" data-do="done:${p.id}">完成，看下一站</button><button class="btn" data-do="jumps">跳到別站</button><button class="btn" data-do="diary:${i}:${p.id}">寫心得</button></div></section>`
-  :`<section class="hero"><h3>今天的行程都完成了</h3><p>${d.hotel?'睡前記得到「記帳」填錢包餘額。':'一路平安。'}</p><div class="acts"><button class="btn pri wide" data-do="diary:${i}:day${i}">寫今天的心得</button><button class="btn wide" data-do="jumps">跳回某一站</button></div></section>`}
+  ${p?`<section class="hero"><div class="hh"><button class="g" data-do="place:${p.id}">${p.t||p.tbd?`<span class="tag">${[p.t&&esc(p.t),p.tbd&&'未確定'].filter(Boolean).join(' ')}</span>`:''}<h3>${esc(p.zh)}</h3>${p.ja?`<span lang="ja">${esc(p.ja)}</span>`:''}</button>${ib('info','詳細','place:'+p.id,'bare')}</div>
+  <div class="ibs">${ib('car','給司機看','driver:'+p.id)}${target(p)?ib('map','開地圖',mapUrl(p)):ib('map','補上地址','place:'+p.id)}${ib('pen','寫心得',`diary:${i}:${p.id}`)}${ib('hop','跳到別站','jumps')}${ib('ok','完成，看下一站','done:'+p.id,'go')}</div></section>`
+  :`<section class="hero"><h3>今天都完成了</h3><div class="ibs">${ib('pen','寫今天的心得',`diary:${i}:day${i}`)}${ib('hop','跳回某一站','jumps')}</div></section>`}
+  ${!S.geo&&!S.nogeo&&S.auto&&!window.PREVIEW&&sim===null?`<div class="group ask geo" style="margin:.8rem 0 0"><p>開啟定位後，到了景點會自動換站。</p><div class="acts"><button class="btn" data-do="nogeo">不用</button><button class="btn pri" data-do="locate">開啟定位</button></div></div>`:''}
   ${tiles()}${d.hotel?hotelRow(d.hotel,'今晚住這裡'):''}<h2>今天要注意</h2>${dayBody(i)}`},
 days(){const t=idx();return `<header><h1>行程</h1><p class="sub">${dateOf(0).split(' 星')[0]}到 ${dateOf(TRIP.days.length-1).split(' 星')[0]}，共 ${TRIP.days.length} 天</p></header><div class="group">${TRIP.days.map((d,i)=>{
   const a=stops(i),c=a.filter(s=>S.done[s.id]===1).length;return `<button class="row chev" data-do="day:${i}"><span class="time" style="width:2.2rem;font-size:1.35rem">${i+1}</span><span class="g"><span class="big">${esc(d.route)}</span><br><span class="sub">${dateOf(i)}${i===t?'，今天':''}${c?`，完成 ${c}/${a.length}`:''}${S.edit[i]?'，已修改':''}</span>${a.some(s=>s.tbd)?'<br><span class="sub red">有還沒確定的項目</span>':''}</span></button>`}).join('')}</div>`},
@@ -234,9 +249,10 @@ money(){const cs=cashDays(),cash=sum(cs),card=sum(S.exp),td=moneyDay(),now=cs.fi
   ${ds.length?`<h2>每天花費</h2><div class="group">${ds.map(d=>{const c=cs.find(x=>x.d===d),e=sum(S.exp.filter(x=>x.d===d));return `<div class="row"><span class="time">${esc(md(d))}</span><span class="g sub">${[c&&'現金 '+yen(c.y),e&&'刷卡 '+yen(e)].filter(Boolean).join('<br>')}${c&&c.y<0?'<br><span class="red">餘額變多，請檢查</span>':''}</span><b>${yen((c?c.y:0)+e)}</b></div>`}).join('')}</div><p class="sub p">哪天忘了填也沒關係，會合併算到下一次。</p>`:''}
   ${S.cash.start||S.exp.length?`<h2>紀錄</h2><div class="group">${row('exp','刷卡明細',S.exp.length+' 筆，可以刪除')}${row('top','現金來源',`出發帶 ${yen(S.cash.start)}，途中增加 ${yen(sum(S.cash.top))}`)}</div>`:''}`},
 more(){const un=S.tax.filter(x=>!x.ok).length;return `<header><h1>其他</h1></header>
+  <div class="group">${row('sos','緊急求助','救護車、警察、中文熱線','red')}</div>
   <h2>清單</h2><div class="group">${S.lists.map(l=>listRow(l)).join('')}<button class="row" data-do="newlist"><span class="g big" style="color:var(--tint)">新增清單</span></button></div><p class="sub p">長按清單可以改名或刪除。</p>
   <h2>紀錄</h2><div class="group">${row('diaries','旅行心得',diaryCount())}</div>
-  <h2>工具</h2><div class="group">${row('talk','說日語','點一句，放大給對方看')}${row('near','附近找','超商、廁所、藥局')}${row('cur','算日圓','1 日圓 = '+S.rate+' 台幣')}${row('tax','退稅',S.tax.length?`${S.tax.length} 筆，${un} 筆還沒放進退稅袋`:'離境時才退')}${row('med','醫療小卡','用日文給醫護人員看')}${row('sos','緊急求助','救護車、警察、中文熱線','red')}</div>
+  <h2>工具</h2><div class="group">${row('talk','說日語','點一句，放大給對方看')}${row('near','附近找','超商、廁所、藥局')}${row('cur','算日圓','1 日圓 = '+S.rate+' 台幣')}${row('tax','退稅',S.tax.length?`${S.tax.length} 筆，${un} 筆還沒放進退稅袋`:'離境時才退')}${row('med','醫療小卡','用日文給醫護人員看')}</div>
   <h2>設定</h2><div class="group">${row('set','外觀、字體大小、離線、備份','每支手機分開設定')}${row('publish','把行程修改傳給家人',Object.keys(S.edit).length?`有 ${Object.keys(S.edit).length} 天改過`:'目前沒有修改')}</div>`}
 };
 /* ---------- 彈出頁面：回傳 [標題, 內容, 是否全螢幕] ---------- */
@@ -311,6 +327,8 @@ tax(){const s=sum(S.tax);return ['退稅',`${S.tax.length?`<div class="group">${
 publish(){const n=Object.keys(S.edit).length;return ['把行程修改傳給家人',n?`<p>這支手機改過 ${n} 天。產生新的行程檔 trip.js，上傳到 GitHub 取代舊的，爸媽的手機連網打開 App 就會看到「行程有更新」。</p><div class="acts"><button class="btn pri wide" data-do="export">產生新的行程檔</button></div><p class="sub p">行程檔會自動加密，不含心得、備註、自己補的地址、記帳和清單。</p>`:'<p>目前沒有修改。到「行程」點開某一天，再按「修改這天的行程」。</p>']},
 set(){return ['設定',`<h2 style="margin-top:0">深淺色</h2><div class="seg four">${[['auto','跟手機'],['light','淺色'],['dark','深色'],['time','看時間']].map(x=>`<button aria-pressed="${S.theme===x[0]}" data-do="theme:${x[0]}">${x[1]}</button>`).join('')}</div>${S.theme==='time'?'<p class="sub p">晚上 6 點到早上 6 點用深色。</p>':''}
   <h2>字體大小</h2><div class="seg">${[['m','標準'],['l','大'],['xl','特大']].map(x=>`<button aria-pressed="${S.size===x[0]}" data-do="size:${x[0]}">${x[1]}</button>`).join('')}</div>
+  <h2>首頁圖示</h2><div class="seg" style="grid-template-columns:1fr 1fr">${[[0,'只有圖示'],[1,'加上文字']].map(x=>`<button aria-pressed="${+S.cap===x[0]}" data-do="flag:cap:${x[0]}">${x[1]}</button>`).join('')}</div>
+  <h2>自動換站</h2><div class="seg" style="grid-template-columns:1fr 1fr">${[[1,'開'],[0,'關']].map(x=>`<button aria-pressed="${+S.auto===x[0]}" data-do="flag:auto:${x[0]}">${x[1]}</button>`).join('')}</div><p class="sub p">App 開著時，用定位判斷到了哪一站。${S.geo?'':'<span class="red">還沒允許定位，會在旅行當天詢問。</span>'}</p>
   <h2>離線狀態</h2><div class="group"><p class="alert" id="off">檢查中</p></div>
   <p class="sub p">行程版本：${TRIP.ver}</p>
   <h2>備份</h2><p class="sub">打勾、清單、心得、備註、記帳都只存在這支手機。換手機前先複製備份，貼到新手機。</p><div class="acts"><button class="btn wide" data-do="backup">複製備份文字</button></div>
@@ -352,7 +370,7 @@ jump(id){const a=stops(idx()),k=a.findIndex(s=>s.id===id);if(k<0)return;undoable
     // 往回跳時，後面標成已跳過的也恢復
     a.slice(k+1).forEach(s=>{if(S.done[s.id]===2)delete S.done[s.id]})});
   const n=layers.length;if(n){if(history.state?.n===n)history.go(-n);else while(layers.length)pop()}setTimeout(()=>{if(tab!=='today'){const t=$('#toast').firstChild;go('today');if(t)$('#toast').append(t)}scrollTo(0,0)},n?120:0)},
-nohint(id){for(const s of stops(idx())){ignored.add(s.id);if(s.id===id)break}draw()},locate(){locate(false)},
+nohint(id){for(const s of stops(idx())){ignored.add(s.id);if(s.id===id)break}draw()},locate(){if(sim===null)S.auto=1;locate(false)},
 chk(l,x){const L=list(l),i=L.items.find(e=>e.id===x);on(L,i)?delete S.chk[x]:S.chk[x]=L.daily?todayStr():1;save();draw();if(!left(L))toast('全部檢查完了')},
 clearlist(id){undoable('已清空打勾',()=>list(id).items.forEach(x=>delete S.chk[x.id]))},
 additem(id){const t=val('li');if(!t)return toast('請先輸入項目');list(id).items.push({id:uid(),t});fresh();const e=$('.layer:last-child #li');e?.focus({preventScroll:true})},
@@ -381,7 +399,7 @@ padok(){const m=padMode(),y=+pad.v||0;if(pad.v===''||!y&&m!=='wallet')return toa
   if(m==='wallet'){S.cash.bal[d]=y;msg='已算好'}else if(m==='start'){S.cash.start=y;pad.m='wallet';msg='已儲存'}else if(m==='top')S.cash.top.push({y,d});else S.exp.push({y,c:pad.c,n:val('en'),d});
   pad.v='';fresh(msg)},
 deltop(i){undoable('已刪除',()=>S.cash.top.splice(+i,1))},
-theme(t){S.theme=t;save();draw()},
+theme(t){S.theme=t;save();draw()},flag(k,v){S[k]=+v;if(k==='auto'&&+v)S.nogeo=0;save();draw()},nogeo(){S.nogeo=1;save();draw()},
 dgo(i,k){layers[layers.length-1]=`diary:${i}:${k}`;draw()},
 async copydiary(){const t=diaryDays().map(d=>`第 ${d.i+1} 天，${dateOf(d.i)}，${TRIP.days[d.i].city}\n`+d.a.map(x=>`【${x.n}】${x.x}`).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(t);toast('已複製全部心得')}catch{toast('這裡不能複製，請改用正式版')}},
 holdsave(t,a,b){const n=val('hn');if(!n)return toast('請先輸入名稱');const l=list(a);if(t==='list'){const d=$('#hd').checked;if(d!==!!l.daily)l.items.forEach(x=>{if(S.chk[x.id])S.chk[x.id]=d?todayStr():1});l.t=n;l.daily=d}else l.items.find(x=>x.id===b).t=n;save();close();toast('已儲存')},
@@ -429,7 +447,12 @@ const offline=async()=>{let m='現在是預覽版，離線功能要安裝正式�
   const o=$('#off');if(o)o.textContent=m};
 if(!window.PREVIEW&&'serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
   navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='updated')toast('有新版本','套用',()=>location.reload())})}
-let shown=todayStr();document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet();if(!document.hidden&&shown!==todayStr()){shown=todayStr();if(!layers.length)draw()}else if(!document.hidden){if(!layers.length&&tab==='today')draw();autoLocate()}});
+const sign=()=>{const i=idx(),g=i>=0&&i<TRIP.days.length&&guess(i);return todayStr()+(g?g.id:'')};
+let shown=sign(),beat=0;
+const refresh=back=>{if(document.hidden)return;const c=$('#clk');if(c)c.textContent=nowTime();const busy=layers.length||hp||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);if(busy)return;
+  const s=sign();if(s!==shown){shown=s;draw()}if(tab==='today'&&(back||++beat%2===0))autoLocate()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet();else refresh(true)});
+setInterval(refresh,60000);
 nav('replaceState',0);save();draw();autoLocate();if(updated)toast('已換成最新版行程');
 }
 /* ---------- 開鎖：行程檔是加密的，每支手機輸入一次通關碼 ---------- */

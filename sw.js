@@ -1,6 +1,6 @@
 /* 離線功能：先用手機裡存好的版本，連得上網時在背景更新。 */
-const PREFIX='familytrip-', CACHE=PREFIX+'v3';
-const FILES=['./','index.html','trip.js','voice.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png'];
+const PREFIX='familytrip-', CACHE=PREFIX+'v4';
+const FILES=['./','index.html','trip.js','voice.js','app.webmanifest','icon-192.png','icon-512.png','icon-maskable.png'];
 /* 避免瀏覽器自己的快取蓋過更新後的行程 */
 const noStore=r=>{const h=new Headers(r.headers);h.set('Cache-Control','no-store');return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h})};
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
